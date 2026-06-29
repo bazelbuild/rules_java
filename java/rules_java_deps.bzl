@@ -2,6 +2,7 @@
 
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 load("@bazel_tools//tools/build_defs/repo:utils.bzl", "maybe")
+load("//java_tools/buildjar:deps.bzl", "java_tools_deps")
 
 def protobuf_repo():
     maybe(
@@ -110,3 +111,4 @@ def rules_java_dependencies():
     absl_repo()
     rules_license_repo()
     re2_repo()
+    java_tools_deps()
