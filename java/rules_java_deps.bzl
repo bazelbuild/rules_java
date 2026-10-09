@@ -35,10 +35,17 @@ def bazel_skylib_repo():
 def rules_runfiles_group_repo():
     maybe(
         http_archive,
+        name = "hash63.bzl",
+        sha256 = "4ef2200258f2a5c9ada937108fc5898ad39b880f5da3e187a734a8a776d61201",
+        strip_prefix = "hash63.bzl-1.0.0-alpha.3",
+        urls = ["https://github.com/fmeum/hash63.bzl/releases/download/v1.0.0-alpha.3/hash63.bzl-v1.0.0-alpha.3.tar.gz"],
+    )
+    maybe(
+        http_archive,
         name = "rules_runfiles_group",
-        sha256 = "a2e1d6121419ce57f3a22a12a71cbfc985fbdd983242f680801510ba2a482650",
-        strip_prefix = "rules_runfiles_group-0.1.0",
-        urls = ["https://github.com/bazel-contrib/rules_runfiles_group/releases/download/v0.1.0/rules_runfiles_group-v0.1.0.tar.gz"],
+        sha256 = "643bcf0d18f3904671ce95f6884bdd11dbfa72a63c54b82d43d6482c98754e86",
+        strip_prefix = "rules_runfiles_group-e4b259f0da34f2fd53a6832fa655d187c5d633e5",
+        urls = ["https://bazel-contrib.github.io/rules_runfiles_group/assets/rules_runfiles_group/99.0.0-dev.20261214.1.e4b259f/source.tar.gz"],
     )
 
 def platforms_repo():
