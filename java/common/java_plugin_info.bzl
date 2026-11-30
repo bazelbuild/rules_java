@@ -13,6 +13,6 @@
 # limitations under the License.
 """JavaPluginInfo provider"""
 
-load("@compatibility_proxy//:proxy.bzl", _JavaPluginInfo = "JavaPluginInfo")
+load("//java/private:java_info.bzl", _JavaPluginInfo = "JavaPluginInfo")
 
 JavaPluginInfo = _JavaPluginInfo
