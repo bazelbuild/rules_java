@@ -16,14 +16,15 @@
 load("@bazel_features//private:util.bzl", _bazel_version_ge = "ge")
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_helper.bzl", "cc_helper")
+load("//toolchains:toolchain_types.bzl", "JAVA_RUNTIME_TOOLCHAIN_TYPE", "JAVA_TOOLCHAIN_TYPE")
 
 # copybara: default visibility
 
 def _find_java_toolchain(ctx):
-    return ctx.toolchains["@bazel_tools//tools/jdk:toolchain_type"].java
+    return ctx.toolchains[JAVA_TOOLCHAIN_TYPE].java
 
 def _find_java_runtime_toolchain(ctx):
-    return ctx.toolchains["@bazel_tools//tools/jdk:runtime_toolchain_type"].java_runtime
+    return ctx.toolchains[JAVA_RUNTIME_TOOLCHAIN_TYPE].java_runtime
 
 def _update_args_for_import_deps(*_args):
     pass
@@ -86,11 +87,11 @@ def _tokenize_javacopts(opts):
 
 semantics = struct(
     JAVA_TOOLCHAIN_LABEL = "@bazel_tools//tools/jdk:current_java_toolchain",
-    JAVA_TOOLCHAIN_TYPE = "@bazel_tools//tools/jdk:toolchain_type",
-    JAVA_TOOLCHAIN = config_common.toolchain_type("@bazel_tools//tools/jdk:toolchain_type", mandatory = True),
+    JAVA_TOOLCHAIN_TYPE = JAVA_TOOLCHAIN_TYPE,
+    JAVA_TOOLCHAIN = config_common.toolchain_type(JAVA_TOOLCHAIN_TYPE, mandatory = True),
     find_java_toolchain = _find_java_toolchain,
-    JAVA_RUNTIME_TOOLCHAIN_TYPE = "@bazel_tools//tools/jdk:runtime_toolchain_type",
-    JAVA_RUNTIME_TOOLCHAIN = config_common.toolchain_type("@bazel_tools//tools/jdk:runtime_toolchain_type", mandatory = True),
+    JAVA_RUNTIME_TOOLCHAIN_TYPE = JAVA_RUNTIME_TOOLCHAIN_TYPE,
+    JAVA_RUNTIME_TOOLCHAIN = config_common.toolchain_type(JAVA_RUNTIME_TOOLCHAIN_TYPE, mandatory = True),
     find_java_runtime_toolchain = _find_java_runtime_toolchain,
     JAVA_PLUGINS_FLAG_ALIAS_LABEL = "@bazel_tools//tools/jdk:java_plugins_flag_alias",
     EXTRA_SRCS_TYPES = [],
