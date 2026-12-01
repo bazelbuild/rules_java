@@ -68,7 +68,7 @@ bzl_library(
     name = "proto_support",
     srcs = ["proto_support.bzl"],
     visibility = ["//visibility:public"],
-    deps = ["@compatibility_proxy//:proxy_bzl"],
+    deps = [":internals"],
 )
 
 # Exposed for use by the android rules.
