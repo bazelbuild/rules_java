@@ -71,10 +71,7 @@ bzl_library(
         "java_runtime.bzl",
         "java_toolchain.bzl",
     ],
-    visibility = [
-        "//java:__subpackages__",
-        "@compatibility_proxy//:__pkg__",
-    ],
+    visibility = ["//java:__subpackages__"],
     deps = [
         ":java_helper_bzl",
         "//java/common:semantics_bzl",

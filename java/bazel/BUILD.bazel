@@ -68,7 +68,6 @@ bzl_library(
     srcs = ["http_jar.bzl"],
     visibility = [
         "//java:__pkg__",
-        "@compatibility_proxy//:__pkg__",
     ],
     deps = ["@bazel_tools//tools:bzl_srcs"],
 )

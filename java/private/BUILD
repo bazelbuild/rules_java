@@ -13,24 +13,13 @@ bzl_library(
 )
 
 bzl_library(
-    name = "legacy_native_bzl",
-    srcs = [
-        "legacy_native.bzl",
-    ],
-    visibility = ["@compatibility_proxy//:__pkg__"],
-)
-
-bzl_library(
     name = "internals",
     srcs = [
         "java_common.bzl",
         "java_common_internal.bzl",
         "message_bundle_info.bzl",
     ],
-    visibility = [
-        "//java:__subpackages__",
-        "@compatibility_proxy//:__pkg__",
-    ],
+    visibility = ["//java:__subpackages__"],
     deps = [
         ":boot_class_path_info_bzl",
         ":java_info_bzl",

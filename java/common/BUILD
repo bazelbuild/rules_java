@@ -28,7 +28,7 @@ bzl_library(
     deps = [
         ":proguard_spec_info_bzl",
         ":semantics_bzl",
-        "@compatibility_proxy//:proxy_bzl",
+        "//java/private:internals",
     ],
 )
 
