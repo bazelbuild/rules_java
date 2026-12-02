@@ -205,6 +205,11 @@ cc_library(
             actual = "@remote_java_tools_%s//:prebuilt_one_version" % OS,
             visibility = ["//visibility:private"],
         ),
+        alias(
+            name = "prebuilt_proguard_allowlister_%s" % OS,
+            actual = "@remote_java_tools_%s//:prebuilt_proguard_allowlister" % OS,
+            visibility = ["//visibility:private"],
+        ),
     )
     for OS in [
         "linux",
@@ -309,6 +314,36 @@ alias(
         "@bazel_tools//src/conditions:linux_x86_64": ":prebuilt_one_version_linux",
         "@bazel_tools//src/conditions:linux_aarch64": ":prebuilt_one_version_linux_aarch64",
         "@bazel_tools//src/conditions:windows": ":prebuilt_one_version_windows",
+    }),
+)
+
+# Building the allowlister from source needs a C++ toolchain for the execution
+# platform, which every Java toolchain would then require.
+alias(
+    name = "proguard_allowlister",
+    actual = ":proguard_allowlister_prebuilt_or_cc_binary",
+)
+
+alias(
+    name = "proguard_allowlister_prebuilt_or_cc_binary",
+    actual = select({
+        "@bazel_tools//src/conditions:darwin_arm64": ":prebuilt_proguard_allowlister_darwin_arm64",
+        "@bazel_tools//src/conditions:darwin_x86_64": ":prebuilt_proguard_allowlister_darwin_x86_64",
+        "@bazel_tools//src/conditions:linux_x86_64": ":prebuilt_proguard_allowlister_linux",
+        "@bazel_tools//src/conditions:linux_aarch64": ":prebuilt_proguard_allowlister_linux_aarch64",
+        "@bazel_tools//src/conditions:windows": ":prebuilt_proguard_allowlister_windows",
+        "//conditions:default": "@remote_java_tools//:proguard_allowlister_cc_bin",
+    }),
+)
+
+alias(
+    name = "prebuilt_proguard_allowlister",
+    actual = select({
+        "@bazel_tools//src/conditions:darwin_arm64": ":prebuilt_proguard_allowlister_darwin_arm64",
+        "@bazel_tools//src/conditions:darwin_x86_64": ":prebuilt_proguard_allowlister_darwin_x86_64",
+        "@bazel_tools//src/conditions:linux_x86_64": ":prebuilt_proguard_allowlister_linux",
+        "@bazel_tools//src/conditions:linux_aarch64": ":prebuilt_proguard_allowlister_linux_aarch64",
+        "@bazel_tools//src/conditions:windows": ":prebuilt_proguard_allowlister_windows",
     }),
 )
 

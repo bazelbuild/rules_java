@@ -96,6 +96,7 @@ _BASE_TOOLCHAIN_CONFIGURATION = dict(
     ],
     java_runtime = Label("//toolchains:remotejdk_25"),
     oneversion = Label("//toolchains:one_version"),
+    proguard_allowlister = Label("//toolchains:proguard_allowlister"),
 )
 
 DEFAULT_TOOLCHAIN_CONFIGURATION = _BASE_TOOLCHAIN_CONFIGURATION
@@ -128,6 +129,7 @@ PREBUILT_TOOLCHAIN_CONFIGURATION = dict(
     ijar = Label("//toolchains:ijar_prebuilt_binary"),
     singlejar = Label("//toolchains:prebuilt_singlejar"),
     oneversion = Label("//toolchains:prebuilt_one_version"),
+    proguard_allowlister = Label("//toolchains:prebuilt_proguard_allowlister"),
 )
 
 # The new toolchain is using all the tools from sources.
@@ -136,6 +138,7 @@ NONPREBUILT_TOOLCHAIN_CONFIGURATION = dict(
     singlejar = Label("@remote_java_tools//:singlejar_cc_bin"),
     header_compiler_direct = Label("@remote_java_tools//:TurbineDirect"),
     oneversion = Label("@remote_java_tools//:one_version_cc_bin"),
+    proguard_allowlister = Label("@remote_java_tools//:proguard_allowlister_cc_bin"),
     bootclasspath = [Label("//toolchains:platformclasspath_nostrip")],
 )
 
