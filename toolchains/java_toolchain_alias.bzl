@@ -15,11 +15,11 @@
 """Experimental re-implementations of Java toolchain aliases using toolchain resolution."""
 
 load("//java/common:java_common.bzl", "java_common")
-load(":toolchain_types.bzl", "JAVA_RUNTIME_TOOLCHAIN_TYPE", "JAVA_TOOLCHAIN_TYPE")
+load("//java/common:java_semantics.bzl", "semantics")
 
 def _java_runtime_alias(ctx):
     """An experimental implementation of java_runtime_alias using toolchain resolution."""
-    toolchain_info = ctx.toolchains[JAVA_RUNTIME_TOOLCHAIN_TYPE]
+    toolchain_info = ctx.toolchains[semantics.JAVA_RUNTIME_TOOLCHAIN_TYPE]
     toolchain = toolchain_info.java_runtime
     return [
         toolchain_info,
@@ -39,7 +39,7 @@ def _java_runtime_alias(ctx):
 
 java_runtime_alias = rule(
     implementation = _java_runtime_alias,
-    toolchains = [JAVA_RUNTIME_TOOLCHAIN_TYPE],
+    toolchains = [semantics.JAVA_RUNTIME_TOOLCHAIN_TYPE],
 )
 
 def _java_host_runtime_alias(ctx):
@@ -85,7 +85,7 @@ _java_runtime_transition = transition(
 
 java_runtime_version_alias = rule(
     implementation = _java_runtime_alias,
-    toolchains = [JAVA_RUNTIME_TOOLCHAIN_TYPE],
+    toolchains = [semantics.JAVA_RUNTIME_TOOLCHAIN_TYPE],
     attrs = {
         "runtime_version": attr.string(mandatory = True),
         "_allowlist_function_transition": attr.label(
@@ -97,7 +97,7 @@ java_runtime_version_alias = rule(
 
 def _java_toolchain_alias(ctx):
     """An experimental implementation of java_toolchain_alias using toolchain resolution."""
-    toolchain_info = ctx.toolchains[JAVA_TOOLCHAIN_TYPE]
+    toolchain_info = ctx.toolchains[semantics.JAVA_TOOLCHAIN_TYPE]
     toolchain = toolchain_info.java
 
     return [
@@ -107,5 +107,5 @@ def _java_toolchain_alias(ctx):
 
 java_toolchain_alias = rule(
     implementation = _java_toolchain_alias,
-    toolchains = [JAVA_TOOLCHAIN_TYPE],
+    toolchains = [semantics.JAVA_TOOLCHAIN_TYPE],
 )

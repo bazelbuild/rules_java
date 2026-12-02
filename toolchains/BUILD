@@ -453,13 +453,6 @@ java_runtime_version_alias(
 )
 
 bzl_library(
-    name = "toolchain_types_bzl",
-    srcs = ["toolchain_types.bzl"],
-    visibility = ["//java:__subpackages__"],
-    deps = ["@bazel_features//:features"],
-)
-
-bzl_library(
     name = "toolchain_utils",
     srcs = ["toolchain_utils.bzl"],
     visibility = ["//visibility:public"],

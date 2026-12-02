@@ -14,12 +14,16 @@
 
 """Rules for extracting a platform classpath from Java runtimes."""
 
+load("@bazel_features//:features.bzl", "bazel_features")
 load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load("//java/common:java_common.bzl", "java_common")
-load(":toolchain_types.bzl", "JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE")
 load(":utf8_environment.bzl", "Utf8EnvironmentInfo")
 
 visibility("private")
+
+# The actual toolchain type, not an alias, so that the toolchain can be looked up no matter which
+# label a rule requested it with. Keep in sync with //toolchains:BUILD.
+_JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE = Label("//toolchains:bootstrap_runtime_toolchain_type") if bazel_features.java._toolchain_type_in_rules_java else Label("@bazel_tools//tools/jdk:bootstrap_runtime_toolchain_type")
 
 # If this is changed, the docs for "{,tool_}java_language_version" also
 # need to be updated in the Bazel user manual
@@ -43,7 +47,7 @@ def _language_version_bootstrap_runtime(ctx):
         ),
     ]
 
-    bootstrap_runtime = ctx.toolchains[JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE]
+    bootstrap_runtime = ctx.toolchains[_JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE]
     if bootstrap_runtime:
         providers.append(bootstrap_runtime.java_runtime)
 
@@ -60,7 +64,7 @@ language_version_bootstrap_runtime = rule(
         ),
     },
     toolchains = [
-        config_common.toolchain_type(JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE, mandatory = False),
+        config_common.toolchain_type(_JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE, mandatory = False),
     ],
 )
 
@@ -210,10 +214,10 @@ Rerun with --toolchain_resolution_debug='{toolchain_type}' to see more details a
                 runtime_version = java_versions_info.java_runtime_version,
                 bootstrap_runtime_version = bootstrap_runtime_version,
                 tool_prefix = tool_prefix,
-                toolchain_type = JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE,
+                toolchain_type = _JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE,
             ))
     else:
-        any_javabase = ctx.toolchains[JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE].java_runtime
+        any_javabase = ctx.toolchains[_JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE].java_runtime
     any_javabase_files = any_javabase.files.to_list()
 
     # If possible, add the Java executable to the command line as a File so that it can be path
@@ -294,7 +298,7 @@ _bootclasspath = rule(
             cfg = "exec",
         ),
     },
-    toolchains = [JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE],
+    toolchains = [_JAVA_BOOTSTRAP_RUNTIME_TOOLCHAIN_TYPE],
 )
 
 def bootclasspath(name, **kwargs):

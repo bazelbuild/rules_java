@@ -37,7 +37,6 @@ bzl_library(
     srcs = ["java_semantics.bzl"],
     visibility = ["//visibility:public"],
     deps = [
-        "//toolchains:toolchain_types_bzl",
         "@bazel_features//:features",
         "@rules_cc//cc/common:cc_helper_bzl",
     ],

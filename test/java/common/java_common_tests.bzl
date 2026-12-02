@@ -28,7 +28,6 @@ load("//test/java/testutil:rules/custom_library_with_named_outputs.bzl", "custom
 load("//test/java/testutil:rules/custom_library_with_sourcepaths.bzl", "custom_library_with_sourcepaths")
 load("//test/java/testutil:rules/custom_library_with_strict_deps.bzl", "custom_library_with_strict_deps")
 load("//test/java/testutil:rules/custom_library_with_strict_java_deps_provider.bzl", "StrictJavaDepsInfo", "custom_library_with_strict_java_deps_provider")
-load("//test/java/testutil:rules/custom_library_with_toolchain_type.bzl", "custom_library_with_bazel_tools_toolchain_type", "custom_library_with_rules_java_toolchain_type")
 load("//test/java/testutil:rules/custom_library_with_wrong_java_toolchain_type.bzl", "custom_library_with_wrong_java_toolchain_type")
 load("//test/java/testutil:rules/custom_library_with_wrong_plugins_type.bzl", "custom_library_with_wrong_plugins_type")
 load("//test/java/testutil:rules/private_api_usage.bzl", "private_compile_api_usage", "private_merge_api_usage", "private_run_ijar_api_usage")
@@ -792,32 +791,6 @@ def _test_compile_strict_deps_enum_impl(env, target):
         matching.str_matches("invalid value for strict_deps: FOO"),
     )
 
-def _test_compile_with_either_toolchain_type(name):
-    util.helper_target(
-        custom_library_with_bazel_tools_toolchain_type,
-        name = name + "/bazel_tools",
-        srcs = ["Main.java"],
-    )
-    util.helper_target(
-        custom_library_with_rules_java_toolchain_type,
-        name = name + "/rules_java",
-        srcs = ["Main.java"],
-    )
-
-    analysis_test(
-        name = name,
-        impl = _test_compile_with_either_toolchain_type_impl,
-        targets = {
-            "bazel_tools": name + "/bazel_tools",
-            "rules_java": name + "/rules_java",
-        },
-    )
-
-def _test_compile_with_either_toolchain_type_impl(env, targets):
-    for target in [targets.bazel_tools, targets.rules_java]:
-        env.expect.that_target(target).action_named("Javac")
-        env.expect.that_target(target).action_named("JavaIjar")
-
 def _test_java_library_collects_coverage_dependencies_from_resources(name):
     util.helper_target(
         cc_binary,
@@ -1288,7 +1261,6 @@ def java_common_tests(name):
             _test_compile_neverlink,
             _test_compile_strict_deps_case_sensitivity,
             _test_compile_strict_deps_enum,
-            _test_compile_with_either_toolchain_type,
             _test_java_library_collects_coverage_dependencies_from_resources,
             _test_skip_annotation_processing,
             _test_compile_direct_native_libraries,
