@@ -50,7 +50,7 @@ def _single_jar_inputs(deps, deploy_env):
             inputs = depset([jar for jar in inputs.to_list() if jar not in excluded_jars])
     return inputs, all_inputs
 
-def _bazel_java_single_jar_impl(ctx):
+def _java_single_jar_impl(ctx):
     inputs, all_inputs = _single_jar_inputs(ctx.attr.deps, ctx.attr.deploy_env)
 
     args = ctx.actions.args()
@@ -109,7 +109,12 @@ def _bazel_java_single_jar_impl(ctx):
         providers.append(java_common.JavaRuntimeClasspathInfo(runtime_classpath = all_inputs))
     return providers
 
-bazel_java_single_jar = rule(
+def _init(name, **kwargs):
+    if "output" not in kwargs:
+        kwargs["output"] = name + ".jar"
+    return kwargs
+
+java_single_jar = rule(
     attrs = {
         "deps": attr.label_list(
             allow_files = True,
@@ -166,7 +171,8 @@ bazel_java_single_jar = rule(
         ),
         "_build_info_translator": attr.label(default = semantics.BUILD_INFO_TRANSLATOR_LABEL),
     },
-    implementation = _bazel_java_single_jar_impl,
+    implementation = _java_single_jar_impl,
+    initializer = _init,
     doc = """
 Collects Java dependencies and jar files into a single jar
 

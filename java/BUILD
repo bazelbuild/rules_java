@@ -71,7 +71,7 @@ bzl_library(
     srcs = ["java_single_jar.bzl"],
     visibility = ["//visibility:public"],
     deps = [
-        "//java/bazel/rules:java_single_jar_bzl",  # copybara-use-repo-external-label
+        "//java/common/rules:java_single_jar_bzl",
     ],
 )
 
