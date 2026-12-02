@@ -63,12 +63,6 @@ DEFAULT_JAVACOPTS = [
     "--should-stop=ifError=FLOW",  # See b/27049950, https://github.com/google/error-prone/issues/4595
     "-g",
     "-parameters",
-    # https://github.com/bazelbuild/bazel/issues/16996
-    "-Xep:IgnoredPureGetter:OFF",
-    "-Xep:EmptyTopLevelDeclaration:OFF",
-    "-Xep:LenientFormatStringValidation:OFF",
-    "-Xep:ReturnMissingNullable:OFF",
-    "-Xep:UseCorrectAssertInTests:OFF",
     # Please see https://github.com/bazelbuild/bazel/issues/25927#issuecomment-2825206105
     # we need to make sure not to filter any warnings so that Bazel can trigger them as errors.
     "-Xmaxwarns -1",
