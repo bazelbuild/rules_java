@@ -6,6 +6,7 @@ build_targets: &build_targets
   # build java_tools from source
   - "@remote_java_tools//:ijar_cc_binary"
   - "@remote_java_tools//:one_version_cc_bin"
+  - "@remote_java_tools//:proguard_allowlister_cc_bin"
   - "@remote_java_tools//:proguard"
   - "@remote_java_tools//:singlejar_cc_bin"
 
