@@ -148,6 +148,7 @@ def _test_empty_processor_class_target(name):
     util.helper_target(
         java_library,
         name = name + "/empty",
+        srcs = ["Empty.java"],
         plugins = [":" + name + "/bugchecker"],
     )
 
@@ -353,6 +354,7 @@ def _test_plugin_data_in_action_inputs(name):
     util.helper_target(
         java_library,
         name = name + "/lib",
+        srcs = ["Lib.java"],
         plugins = [":" + name + "/impl_generating_lib"],
     )
 

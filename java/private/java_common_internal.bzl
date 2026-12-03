@@ -169,6 +169,113 @@ def _get_extra_args(ctx, java_toolchain, declared_deps):
 
     return {"extra_args": [unused_deps_args]}
 
+def _create_compilation_info(
+        *,
+        java_toolchain,
+        bootclasspath,
+        all_javac_opts,
+        classpaths,
+        direct_runtime_jars,
+        deps,
+        runtime_deps,
+        uses_annotation_processing):
+    return struct(
+        javac_options = all_javac_opts,
+        # needs to be flattened because the public API is a list
+        boot_classpath = (bootclasspath.bootclasspath if bootclasspath else java_toolchain.bootclasspath).to_list(),
+        # we only add compile time jars from deps, and not exports
+        compilation_classpath = classpaths.compilation_classpath,
+        runtime_classpath = depset(
+            order = "preorder",
+            direct = direct_runtime_jars,
+            transitive = [dep.transitive_runtime_jars for dep in runtime_deps + deps],
+        ),
+        uses_annotation_processing = uses_annotation_processing,
+    )
+
+def _compile_empty(
+        *,
+        ctx,
+        output,
+        output_source_jar,
+        java_toolchain,
+        plugin_info,
+        javac_opts,
+        bootclasspath,
+        deps,
+        runtime_deps,
+        exports,
+        exported_plugins,
+        strict_deps,
+        native_libraries,
+        neverlink,
+        enable_annotation_processing,
+        include_compilation_info,
+        add_exports,
+        add_opens):
+    ctx.actions.symlink(
+        output = output,
+        target_file = java_toolchain._empty_jar,
+    )
+    if not output_source_jar:
+        output_source_jar = _derive_output_file(ctx, output, name_suffix = "-src", extension = "jar")
+    ctx.actions.symlink(
+        output = output_source_jar,
+        target_file = java_toolchain._empty_jar,
+    )
+
+    compilation_info = None
+    if include_compilation_info:
+        all_javac_opts, bootclasspath = _construct_javac_opts(
+            ctx,
+            java_toolchain,
+            plugin_info,
+            javac_opts,
+            bootclasspath,
+            add_exports,
+        )
+        if not enable_annotation_processing and plugin_info.plugins.processor_classes:
+            plugin_info = disable_plugin_info_annotation_processing(plugin_info)
+        classpaths = _construct_classpaths(
+            deps,
+            strict_deps,
+            ctx.fragments.java.reduce_java_classpath(),
+        )
+        compilation_info = _create_compilation_info(
+            java_toolchain = java_toolchain,
+            bootclasspath = bootclasspath,
+            all_javac_opts = all_javac_opts,
+            classpaths = classpaths,
+            direct_runtime_jars = [],
+            deps = deps,
+            runtime_deps = runtime_deps,
+            uses_annotation_processing = False,
+        )
+
+    return java_info_for_compilation(
+        output_jar = output,
+        compile_jar = None,
+        header_compilation_jar = None,
+        source_jar = output_source_jar,
+        generated_class_jar = None,
+        generated_source_jar = None,
+        plugin_info = plugin_info,
+        deps = deps,
+        runtime_deps = runtime_deps,
+        exports = exports,
+        exported_plugins = exported_plugins,
+        compile_jdeps = None,
+        jdeps = None,
+        native_headers_jar = None,
+        manifest_proto = None,
+        native_libraries = native_libraries,
+        neverlink = neverlink,
+        add_exports = add_exports,
+        add_opens = add_opens,
+        direct_runtime_jars = [],
+        compilation_info = compilation_info,
+    )
+
 def compile(
         ctx,
         output,
@@ -263,6 +370,35 @@ def compile(
     strict_deps = _validate_strict_deps(strict_deps)
 
     plugin_info = merge_plugin_info_without_outputs(plugins + deps)
+
+    if not (
+        source_files or
+        source_jars or
+        resources or
+        resource_jars or
+        classpath_resources or
+        annotation_processor_additional_outputs
+    ):
+        return _compile_empty(
+            ctx = ctx,
+            output = output,
+            output_source_jar = output_source_jar,
+            java_toolchain = java_toolchain,
+            plugin_info = plugin_info,
+            javac_opts = javac_opts,
+            bootclasspath = bootclasspath,
+            deps = deps,
+            runtime_deps = runtime_deps,
+            exports = exports,
+            exported_plugins = exported_plugins,
+            strict_deps = strict_deps,
+            native_libraries = native_libraries,
+            neverlink = neverlink,
+            enable_annotation_processing = enable_annotation_processing,
+            include_compilation_info = include_compilation_info,
+            add_exports = add_exports,
+            add_opens = add_opens,
+        )
 
     all_javac_opts, bootclasspath = _construct_javac_opts(
         ctx,
@@ -404,17 +540,14 @@ def compile(
     else:
         direct_runtime_jars = []
 
-    compilation_info = struct(
-        javac_options = all_javac_opts,
-        # needs to be flattened because the public API is a list
-        boot_classpath = (bootclasspath.bootclasspath if bootclasspath else java_toolchain.bootclasspath).to_list(),
-        # we only add compile time jars from deps, and not exports
-        compilation_classpath = classpaths.compilation_classpath,
-        runtime_classpath = depset(
-            order = "preorder",
-            direct = direct_runtime_jars,
-            transitive = [dep.transitive_runtime_jars for dep in runtime_deps + deps],
-        ),
+    compilation_info = _create_compilation_info(
+        java_toolchain = java_toolchain,
+        bootclasspath = bootclasspath,
+        all_javac_opts = all_javac_opts,
+        classpaths = classpaths,
+        direct_runtime_jars = direct_runtime_jars,
+        deps = deps,
+        runtime_deps = runtime_deps,
         uses_annotation_processing = uses_annotation_processing,
     ) if include_compilation_info else None
 

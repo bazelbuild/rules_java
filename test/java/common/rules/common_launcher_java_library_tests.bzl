@@ -781,6 +781,11 @@ def _test_java_library_emit_output_deps(name):
         name = name + "/a",
         exports = [name + "/b"],
     )
+    util.helper_target(
+        java_library,
+        name = name + "/c",
+        resources = ["c.txt"],
+    )
 
     analysis_test(
         name = name,
@@ -791,6 +796,7 @@ def _test_java_library_emit_output_deps(name):
         targets = {
             "a": name + "/a",
             "b": name + "/b",
+            "c": name + "/c",
         },
     )
 
@@ -799,11 +805,76 @@ def _test_java_library_emit_output_deps_impl(env, targets):
         "{package}/lib{name}.jdeps",
     )
 
-    javac_action_subject.of(env, targets.a, "{package}/lib{name}.jar").outputs().contains_exactly([
-        "{package}/lib{name}.jar",
+    javac_action_subject.of(env, targets.c, "{package}/lib{name}-class.jar").outputs().contains_exactly([
+        "{package}/lib{name}-class.jar",
         "{package}/lib{name}-native-header.jar",
         "{package}/lib{name}.jar_manifest_proto",
     ])
+
+    a_action = env.expect.that_target(targets.a).action_generating("{package}/lib{name}.jar")
+    a_action.mnemonic().equals("Symlink")
+    a_action.outputs().contains_exactly([
+        "{package}/lib{name}.jar",
+    ])
+
+def _test_empty_java_library_symlinks_empty_jar(name):
+    util.helper_target(
+        java_plugin,
+        name = name + "/plugin",
+        srcs = ["Plugin.java"],
+        processor_class = "com.example.Proc",
+    )
+    util.helper_target(
+        java_library,
+        name = name + "/dep",
+        srcs = ["Dep.java"],
+    )
+    util.helper_target(
+        java_library,
+        name = name + "/empty",
+        exported_plugins = [name + "/plugin"],
+        neverlink = True,
+        exports = [name + "/dep"],
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_empty_java_library_symlinks_empty_jar_impl,
+        target = name + "/empty",
+    )
+
+def _test_empty_java_library_symlinks_empty_jar_impl(env, target):
+    class_jar_action = env.expect.that_target(target).action_generating("{package}/lib{name}.jar")
+    class_jar_action.mnemonic().equals("Symlink")
+    class_jar_action.inputs().has_size(1)
+    class_jar_action.inputs().contains_predicate(
+        matching.file_path_matches("*_empty.jar"),
+    )
+
+    src_jar_action = env.expect.that_target(target).action_generating("{package}/lib{name}-src.jar")
+    src_jar_action.mnemonic().equals("Symlink")
+    src_jar_action.inputs().has_size(1)
+    src_jar_action.inputs().contains_predicate(
+        matching.file_path_matches("*_empty.jar"),
+    )
+
+    assert_java_info = java_info_subject.from_target(env, target)
+    assert_java_info.runtime_output_jars().contains_exactly([])
+    assert_java_info.compilation_args().transitive_runtime_jars().contains_exactly([])
+    assert_java_info.compilation_args().compile_jars().contains_exactly([
+        "{package}/lib{test_name}/dep-hjar.jar",
+    ])
+    assert_java_info.plugins().processor_classes().contains_exactly([
+        "com.example.Proc",
+    ])
+    assert_output = assert_java_info.java_outputs().singleton()
+    assert_output.class_jar().short_path_equals("{package}/lib{name}.jar")
+    assert_output.source_jars().contains_exactly(["{package}/lib{name}-src.jar"])
+    assert_output.compile_jar().equals(None)
+    assert_output.jdeps().equals(None)
+    assert_output.compile_jdeps().equals(None)
+    assert_output.manifest_proto().equals(None)
+    assert_output.native_headers_jar().equals(None)
 
 def _test_java_library_deps_without_srcs(name):
     util.helper_target(
@@ -1123,6 +1194,7 @@ def java_library_launcher_tests(name):
             _test_java_library_forwarded_deps,
             _test_java_library_transitive_strict_deps,
             _test_java_library_emit_output_deps,
+            _test_empty_java_library_symlinks_empty_jar,
             _test_java_library_deps_without_srcs,
             _test_dependency_artifacts_with_exports,
             _test_exports_are_indirect_not_direct,

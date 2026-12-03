@@ -768,6 +768,42 @@ def _test_java_package_configuration_default_unused_deps_mode_impl(env, target):
     info = target[JavaPackageConfigurationInfo]
     env.expect.that_bool(info.unused_deps_mode == None).equals(True)
 
+def _test_empty_jar(name):
+    util.helper_target(
+        mock_java_toolchain,
+        name = name + "/toolchain",
+    )
+    util.helper_target(
+        java_toolchain_alias,
+        name = name + "/alias",
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_empty_jar_impl,
+        targets = {
+            "alias": name + "/alias",
+            "toolchain": name + "/toolchain_java",
+        },
+        config_settings = {
+            "//command_line_option:extra_toolchains": [Label(name + "/toolchain")],
+        },
+    )
+
+def _test_empty_jar_impl(env, targets):
+    empty_jar = java_toolchain_info_subject.from_target(env, targets.alias).empty_jar()
+    empty_jar.short_path_equals("{package}/{test_name}/toolchain_java_empty.jar")
+
+    action = env.expect.that_target(targets.toolchain).action_generating(
+        "{package}/{name}_empty.jar",
+    )
+    action.mnemonic().equals("JavaSingleJar")
+    action.argv().contains_at_least([
+        "--compression",
+        "--normalize",
+        "--exclude_build_data",
+    ])
+
 def java_toolchain_tests(name):
     test_suite(
         name = name,
@@ -798,5 +834,6 @@ def java_toolchain_tests(name):
             _test_default_javac_opts,
             _test_java_package_configuration_unused_deps_mode,
             _test_java_package_configuration_default_unused_deps_mode,
+            _test_empty_jar,
         ],
     )

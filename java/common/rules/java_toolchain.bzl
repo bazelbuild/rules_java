@@ -53,6 +53,7 @@ JavaToolchainInfo, _new_javatoolchaininfo = provider(
         "_bytecode_optimizer": _PRIVATE_API_DOC_STRING,
         "_compatible_javacopts": _PRIVATE_API_DOC_STRING,
         "_deps_checker": _PRIVATE_API_DOC_STRING,
+        "_empty_jar": _PRIVATE_API_DOC_STRING,
         "_forcibly_disable_header_compilation": _PRIVATE_API_DOC_STRING,
         "_gen_class": _PRIVATE_API_DOC_STRING,
         "_header_compiler": _PRIVATE_API_DOC_STRING,
@@ -107,6 +108,7 @@ def _java_toolchain_impl(ctx):
     if ctx.attr.oneversion_allowlist and ctx.attr.oneversion_whitelist:
         fail("oneversion_allowlist and oneversion_whitelist are mutually exclusive")
     oneversion_allowlist = ctx.file.oneversion_allowlist if ctx.file.oneversion_allowlist else ctx.file.oneversion_whitelist
+    single_jar = ctx.attr.singlejar[DefaultInfo].files_to_run
     java_toolchain_info = _new_javatoolchaininfo(
         bootclasspath = bootclasspath_info.bootclasspath,
         ijar = ctx.attr.ijar[DefaultInfo].files_to_run if ctx.attr.ijar else None,
@@ -115,7 +117,7 @@ def _java_toolchain_impl(ctx):
         jvm_opt = depset(get_internal_java_common().expand_java_opts(ctx, "jvm_opts", tokenize = False, exec_paths = True)),
         label = ctx.label,
         proguard_allowlister = ctx.attr.proguard_allowlister[DefaultInfo].files_to_run if ctx.attr.proguard_allowlister else None,
-        single_jar = ctx.attr.singlejar[DefaultInfo].files_to_run,
+        single_jar = single_jar,
         source_version = ctx.attr.source_version,
         target_version = ctx.attr.target_version,
         tools = depset(ctx.files.tools),
@@ -125,6 +127,7 @@ def _java_toolchain_impl(ctx):
         _bytecode_optimizer = _get_tool_from_executable(ctx, "_bytecode_optimizer"),
         _compatible_javacopts = _get_compatible_javacopts(ctx),
         _deps_checker = ctx.file.deps_checker,
+        _empty_jar = _create_empty_jar(ctx, single_jar),
         _forcibly_disable_header_compilation = ctx.attr.forcibly_disable_header_compilation,
         _gen_class = ctx.file.genclass,
         _header_compiler = _get_tool_from_ctx(ctx, "header_compiler", "turbine_data", "turbine_jvm_opts"),
@@ -154,6 +157,26 @@ def _java_toolchain_impl(ctx):
     )
     toolchain_info = ToolchainInfo(java = java_toolchain_info)
     return [java_toolchain_info, toolchain_info, DefaultInfo()]
+
+def _create_empty_jar(ctx, single_jar):
+    output = ctx.actions.declare_file(ctx.label.name + "_empty.jar")
+    args = ctx.actions.args()
+    args.add("--output", output)
+    args.add_all([
+        "--compression",
+        "--normalize",
+        "--exclude_build_data",
+    ])
+    ctx.actions.run(
+        mnemonic = "JavaSingleJar",
+        progress_message = "Building empty jar %{output}",
+        executable = single_jar,
+        outputs = [output],
+        arguments = [args],
+        toolchain = None,
+        use_default_shell_env = True,
+    )
+    return output
 
 def _get_bootclasspath_info(ctx):
     bootclasspath_infos = [dep[BootClassPathInfo] for dep in ctx.attr.bootclasspath if BootClassPathInfo in dep]

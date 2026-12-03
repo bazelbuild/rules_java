@@ -7,6 +7,7 @@ def _custom_library_impl(ctx):
     output_jar = ctx.actions.declare_file("lib" + ctx.label.name + ".jar")
     compilation_provider = java_common.compile(
         ctx,
+        source_files = ctx.files.srcs,
         output = output_jar,
         strict_deps = ctx.attr.strict_deps,
         java_toolchain = semantics.find_java_toolchain(ctx),
@@ -16,6 +17,7 @@ def _custom_library_impl(ctx):
 custom_library_with_strict_deps = rule(
     _custom_library_impl,
     attrs = {
+        "srcs": attr.label_list(allow_files = [".java"]),
         "strict_deps": attr.string(),
     },
     toolchains = [semantics.JAVA_TOOLCHAIN_TYPE],
