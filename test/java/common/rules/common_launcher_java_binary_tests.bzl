@@ -14,6 +14,7 @@ load("//java/common/rules:java_helper.bzl", "helper")
 load("//test/java/testutil:artifact_closure.bzl", "artifact_closure")
 load("//test/java/testutil:binary_executable_subject.bzl", "expect_that_executable")
 load("//test/java/testutil:helper.bzl", "always_passes")
+load("//test/java/testutil:java_info_subject.bzl", "java_info_subject")
 load("//test/java/testutil:javac_action_subject.bzl", "javac_action_subject")
 load("//test/java/testutil:mock_java_toolchain.bzl", "mock_java_toolchain")
 
@@ -846,6 +847,31 @@ def _test_java_binary_deploy_env_impl(env, target):
         "{package}/{test_name}/plugin.jar",
     ])
 
+def _test_java_binary_transitive_source_jars(name):
+    util.helper_target(
+        java_binary,
+        name = name + "/a",
+        srcs = ["A.java"],
+        deps = [name + "/lib"],
+    )
+    util.helper_target(
+        java_library,
+        name = name + "/lib",
+        srcs = ["B.java"],
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_java_binary_transitive_source_jars_impl,
+        target = name + "/a",
+    )
+
+def _test_java_binary_transitive_source_jars_impl(env, target):
+    java_info_subject.from_target(env, target).transitive_source_jars().contains_exactly([
+        "{package}/{test_name}/a-src.jar",
+        "{package}/lib{test_name}/lib-src.jar",
+    ])
+
 def java_binary_launcher_tests(name):
     test_suite(
         name = name,
@@ -874,5 +900,6 @@ def java_binary_launcher_tests(name):
             _test_java_binary_invalid_deploy_env,
             _test_java_binary_invalid_deploy_env_artifact,
             _test_java_binary_deploy_env,
+            _test_java_binary_transitive_source_jars,
         ],
     )
