@@ -328,6 +328,51 @@ def _test_one_version_check_action_impl(env, target):
         "{bindir}/{package}/lib{test_name}/c.jar,//{package}:{test_name}/c",
     ]).in_order()
 
+def _test_one_version_check_testonly_binary(name):
+    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
+        # exit early because this test case would be a loading phase error otherwise
+        always_passes(name)
+        return
+
+    util.helper_target(
+        java_binary,
+        name = name + "/b",
+        srcs = [name + "/b.java"],
+        testonly = True,
+    )
+    util.helper_target(
+        mock_java_toolchain,
+        name = name + "/toolchain",
+        oneversion = "one_version_tool",
+        oneversion_allowlist = "one_version_allowlist",
+        oneversion_allowlist_for_tests = "one_version_allowlist_for_tests",
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_one_version_check_testonly_binary_impl,
+        target = name + "/b",
+        config_settings = {
+            "//command_line_option:experimental_one_version_enforcement": "ERROR",
+            "//command_line_option:extra_toolchains": [Label(name + "/toolchain")],
+        },
+    )
+
+def _test_one_version_check_testonly_binary_impl(env, target):
+    assert_action = env.expect.that_target(target).action_generating(
+        "{package}/{name}-one-version.txt",
+    )
+    tool = [f for f in assert_action.actual.inputs.to_list() if f.short_path.endswith("one_version_tool")][0]
+    assert_action.argv().contains_exactly([
+        tool.path,
+        "--output",
+        "{bindir}/{package}/{name}-one-version.txt",
+        "--allowlist",
+        "{package}/one_version_allowlist_for_tests",
+        "--inputs",
+        "{bindir}/{package}/{test_name}/b.jar,//{package}:{test_name}/b",
+    ]).in_order()
+
 def _test_one_version_check_violations_allowed(name):
     if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
         # exit early because this test case would be a loading phase error otherwise
@@ -613,6 +658,7 @@ def java_binary_tests(name):
             _test_java_compile_only,
             _test_java_binary_can_set_transitive_validation,
             _test_one_version_check_action,
+            _test_one_version_check_testonly_binary,
             _test_one_version_check_violations_allowed,
             _test_one_version_check_disabled,
             _test_java_binary_no_launcher_dep_if_not_executable,

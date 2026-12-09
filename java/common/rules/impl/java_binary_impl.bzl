@@ -207,7 +207,11 @@ def basic_java_binary(
         )
 
     if (ctx.fragments.java.one_version_enforcement_on_java_tests or not is_test_rule_class):
-        one_version_output = _create_one_version_check(ctx, java_attrs.runtime_classpath, is_test_rule_class)
+        one_version_output = _create_one_version_check(
+            ctx,
+            java_attrs.runtime_classpath,
+            is_test_rule_class or ctx.attr.testonly,
+        )
     else:
         one_version_output = None
 
@@ -325,13 +329,13 @@ def _generate_coverage_manifest(ctx, output, runtime_classpath):
         content = "\n".join([file.short_path for file in runtime_classpath.to_list()]),
     )
 
-def _create_one_version_check(ctx, inputs, is_test_rule_class):
+def _create_one_version_check(ctx, inputs, use_allowlist_for_tests):
     one_version_level = ctx.fragments.java.one_version_enforcement_level
     if one_version_level == "OFF":
         return None
     tool = helper.check_and_get_one_version_attribute(ctx, "_one_version_tool")
 
-    if is_test_rule_class:
+    if use_allowlist_for_tests:
         toolchain = semantics.find_java_toolchain(ctx)
         allowlist = toolchain._one_version_allowlist_for_tests
     else:
@@ -460,7 +464,10 @@ def _auto_create_deploy_jar(ctx, info, launcher_info, main_class, coverage_main_
         build_target = str(ctx.label),
         output = output,
         one_version_level = ctx.fragments.java.one_version_enforcement_level,
-        one_version_allowlist = helper.check_and_get_one_version_attribute(ctx, "_one_version_allowlist"),
+        one_version_allowlist = helper.check_and_get_one_version_attribute(
+            ctx,
+            "_one_version_allowlist_for_tests",
+        ),
         multi_release = ctx.fragments.java.multi_release_deploy_jars,
         hermetic = hasattr(ctx.attr, "hermetic") and ctx.attr.hermetic,
         add_exports = info.add_exports,
