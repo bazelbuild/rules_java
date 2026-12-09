@@ -197,7 +197,11 @@ def _bootclasspath_impl(ctx):
                 java_language_version = java_versions_info.java_language_version,
                 java_runtime_version = java_versions_info.java_runtime_version,
             )
-            is_exec = "-exec" in ctx.bin_dir.path
+            if bazel_features.rules.is_tool_configuration_public:
+                is_exec = ctx.configuration.is_tool_configuration()
+            else:
+                # Older versions of Bazel restrict is_tool_configuration() to an allowlist.
+                is_exec = "-exec" in ctx.bin_dir.path
             tool_prefix = "tool_" if is_exec else ""
             fail("""
 No Java runtime found to extract the bootclasspath from for --{tool_prefix}java_language_version={language_version} and --{tool_prefix}java_runtime_version={runtime_version}.
