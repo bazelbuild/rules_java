@@ -197,7 +197,7 @@ def _bootclasspath_impl(ctx):
                 java_language_version = java_versions_info.java_language_version,
                 java_runtime_version = java_versions_info.java_runtime_version,
             )
-            is_exec = "-exec" in ctx.bin_dir.path
+            is_exec = ctx.configuration.is_tool_configuration()
             tool_prefix = "tool_" if is_exec else ""
             fail("""
 No Java runtime found to extract the bootclasspath from for --{tool_prefix}java_language_version={language_version} and --{tool_prefix}java_runtime_version={runtime_version}.
