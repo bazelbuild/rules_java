@@ -60,7 +60,7 @@ bzl_library(
         ":rule_util_bzl",
         "//java/private:internals",
         "@bazel_skylib//lib:paths",
-        "@rules_cc//cc/common",
+        "@rules_cc//cc/common:cc_info",
     ],
 )
 
@@ -79,7 +79,7 @@ bzl_library(
         "//java/private:java_info_bzl",
         "//java/private:native_bzl",
         "@bazel_skylib//lib:paths",
-        "@rules_cc//cc/common",
+        "@rules_cc//cc/common:cc_info",
     ],
 )
 
