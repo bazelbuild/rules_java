@@ -30,7 +30,9 @@ bzl_library(
         "@bazel_skylib//lib:paths",
         "@bazel_skylib//rules:common_settings",
         "@rules_cc//cc:find_cc_toolchain_bzl",
-        "@rules_cc//cc/common",
+        "@rules_cc//cc/common:cc_common",
+        "@rules_cc//cc/common:cc_helper",
+        "@rules_cc//cc/common:cc_info",
     ],
 )
 
@@ -48,7 +50,7 @@ bzl_library(
     deps = [
         ":native_bzl",
         "//java/common:semantics_bzl",
-        "@rules_cc//cc/common",
+        "@rules_cc//cc/common:cc_info",
     ],
 )
 
