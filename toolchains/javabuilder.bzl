@@ -45,7 +45,7 @@ def errorprone_with_custom_plugins(name, errorprone, plugins = [], **kwargs):
             errorprone,
             "@rules_java//java_tools/buildjar/java/com/google/devtools/build/buildjar/javac/plugins:errorprone",
         ] + plugins,
-        **kwargs
+        **kwargs,
     )
 
 def default_javabuilder(name, errorprone = [], javabuilder_core = "@rules_java//java_tools/buildjar:javabuilder_core", **kwargs):
@@ -66,5 +66,5 @@ def default_javabuilder(name, errorprone = [], javabuilder_core = "@rules_java//
         runtime_deps = [
             javabuilder_core,
         ] + errorprone,
-        **kwargs
+        **kwargs,
     )
