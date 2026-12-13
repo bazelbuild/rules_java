@@ -874,7 +874,10 @@ def _test_empty_java_library_symlinks_empty_jar_impl(env, target):
     assert_output.jdeps().equals(None)
     assert_output.compile_jdeps().equals(None)
     assert_output.manifest_proto().equals(None)
-    assert_output.native_headers_jar().equals(None)
+    assert_output.native_headers_jar().short_path_equals("{package}/lib{name}.jar")
+    assert_java_info.outputs().native_headers().contains_exactly([
+        "{package}/lib{name}.jar",
+    ])
 
 def _test_java_library_deps_without_srcs(name):
     util.helper_target(
