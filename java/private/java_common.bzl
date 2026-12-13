@@ -332,5 +332,5 @@ java_common = struct(
     JavaRuntimeInfo = JavaRuntimeInfo,
     BootClassPathInfo = BootClassPathInfo,
     JavaRuntimeClasspathInfo = JavaRuntimeClasspathInfo,
-    **_conditional_java_common_fields()
+    **_conditional_java_common_fields(),
 )

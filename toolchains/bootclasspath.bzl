@@ -305,5 +305,5 @@ def bootclasspath(name, **kwargs):
     _bootclasspath(
         name = name,
         output_jar = name + ".jar",
-        **kwargs
+        **kwargs,
     )

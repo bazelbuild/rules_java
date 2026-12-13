@@ -55,7 +55,7 @@ def remote_java_repository(name, version, target_compatible_with = None, prefix 
     http_archive(
         name = name,
         build_file_content = JDK_BUILD_TEMPLATE.format(RUNTIME_VERSION = version),
-        **kwargs
+        **kwargs,
     )
     _toolchain_config(
         name = name + "_toolchain_config_repo",

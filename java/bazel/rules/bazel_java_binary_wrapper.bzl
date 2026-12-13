@@ -33,11 +33,11 @@ def java_binary(**kwargs):
     if semantics.INCOMPATIBLE_DISABLE_NON_EXECUTABLE_JAVA_BINARY:
         register_java_binary_rules(
             java_bin_exec,
-            **kwargs
+            **kwargs,
         )
     else:
         register_legacy_java_binary_rules(
             java_bin_exec,
             java_bin_nonexec,
-            **kwargs
+            **kwargs,
         )
