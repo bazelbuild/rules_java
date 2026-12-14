@@ -97,7 +97,6 @@ Resources may be source files or generated files.
         ),
         "plugins": attr.label_list(
             providers = [JavaPluginInfo],
-            allow_files = True,
             cfg = "exec",
             doc = """
 Java compiler plugins to run at compile-time.

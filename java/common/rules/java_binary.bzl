@@ -114,7 +114,6 @@ most build rules</a>.
         ),
         "plugins": attr.label_list(
             providers = [JavaPluginInfo],
-            allow_files = True,
             cfg = "exec",
             doc = """
 Java compiler plugins to run at compile-time.
