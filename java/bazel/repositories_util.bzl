@@ -174,6 +174,10 @@ def _adoptopenjdk_remote_jdk_repo(version, os, cpu, release):
     ]
     return urls, "jdk" + release
 
+# Platform names mapped to the constraint values that are not aliases.
+_CONSTRAINT_OS = {"macos": "osx"}
+_CONSTRAINT_CPU = {"arm64": "aarch64"}
+
 def _flatten_configs():
     result = []
     for version, all_for_version in _RELEASE_CONFIGS.items():
@@ -202,7 +206,10 @@ def _flatten_configs():
                         version = version,
                         urls = urls,
                         strip_prefix = _STRIP_PREFIX_OVERRIDES.get(name, strip_prefix),
-                        target_compatible_with = ["@platforms//os:" + os, "@platforms//cpu:" + cpu],
+                        target_compatible_with = [
+                            "@platforms//os:" + _CONSTRAINT_OS.get(os, os),
+                            "@platforms//cpu:" + _CONSTRAINT_CPU.get(cpu, cpu),
+                        ],
                         patch_cmds = patch_cmds,
                     ))
     return result

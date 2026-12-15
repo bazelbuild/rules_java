@@ -101,7 +101,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remote_jdk8_macos_aarch64",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:aarch64"],
         sha256 = "792935f732653f5c4fd4cdc68e3ade65cb1fa1fda6b6769fc5dd8098b330b298",
         strip_prefix = "zulu8.98.0.201-ca-jdk8.0.514-macosx_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-jdk8.0.514-macosx_aarch64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-jdk8.0.514-macosx_aarch64.tar.gz"],
@@ -110,7 +110,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remote_jdk8_macos",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:x86_64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:x86_64"],
         sha256 = "49fc194f8ed1c7d1757ede4d7055f32afa4544b613e3b595d38441419002f759",
         strip_prefix = "zulu8.98.0.201-ca-jdk8.0.514-macosx_x64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-jdk8.0.514-macosx_x64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-jdk8.0.514-macosx_x64.tar.gz"],
@@ -151,7 +151,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk11_macos_aarch64",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:aarch64"],
         sha256 = "86c26aecc85bb83245a7d837543342d1635733f5c5d44c1ae274f0ac7c2fccaf",
         strip_prefix = "zulu11.92.201-ca-jdk11.0.33.1-macosx_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu11.92.201-ca-jdk11.0.33.1-macosx_aarch64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu11.92.201-ca-jdk11.0.33.1-macosx_aarch64.tar.gz"],
@@ -160,7 +160,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk11_macos",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:x86_64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:x86_64"],
         sha256 = "3266ce5ba9e3a275134238621c1482ba785f897e1f379dca0266bcbaeae6c72a",
         strip_prefix = "zulu11.92.201-ca-jdk11.0.33.1-macosx_x64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu11.92.201-ca-jdk11.0.33.1-macosx_x64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu11.92.201-ca-jdk11.0.33.1-macosx_x64.tar.gz"],
@@ -193,7 +193,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk11_win_arm64",
-        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:arm64"],
+        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:aarch64"],
         sha256 = "0187e3f41565ab568ad72c7c2f55b603a47359b545a5980fa055c6470fc3a6b2",
         strip_prefix = "jdk-11.0.32+9",
         urls = ["https://aka.ms/download-jdk/microsoft-jdk-11.0.32-windows-aarch64.zip", "https://mirror.bazel.build/aka.ms/download-jdk/microsoft-jdk-11.0.32-windows-aarch64.zip"],
@@ -217,7 +217,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk17_macos_aarch64",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:aarch64"],
         sha256 = "098dbf65069d8e0886aaa7f1fd90adc8d8e41e4b80a1bca8d88e308f3c91f97c",
         strip_prefix = "zulu17.70.201-ca-jdk17.0.21.1-macosx_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-macosx_aarch64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-macosx_aarch64.tar.gz"],
@@ -226,7 +226,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk17_macos",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:x86_64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:x86_64"],
         sha256 = "7390536cc1fc2105d26885e0a8f272ebe8e7f975f68dace4c6d0924895cff3ec",
         strip_prefix = "zulu17.70.201-ca-jdk17.0.21.1-macosx_x64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-macosx_x64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-macosx_x64.tar.gz"],
@@ -235,7 +235,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk17_win_arm64",
-        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:arm64"],
+        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:aarch64"],
         sha256 = "023bddb8cde87e8c44f5573c3187568692f869f51147967e855ee16b71cdfa43",
         strip_prefix = "zulu17.70.201-ca-jdk17.0.21.1-win_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-win_aarch64.zip", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu17.70.201-ca-jdk17.0.21.1-win_aarch64.zip"],
@@ -283,7 +283,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk21_macos_aarch64",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:aarch64"],
         sha256 = "f6422095eb0d21b6d974cb5af85c121728dfe4bbda0108b1420978e793575adc",
         strip_prefix = "zulu21.54.201-ca-jdk21.0.13.1-macosx_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu21.54.201-ca-jdk21.0.13.1-macosx_aarch64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu21.54.201-ca-jdk21.0.13.1-macosx_aarch64.tar.gz"],
@@ -292,7 +292,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk21_macos",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:x86_64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:x86_64"],
         sha256 = "1a70bba2c5c1d47752cfffb4149d426009944dee6beceac1bfd6d5c13f89a82f",
         strip_prefix = "zulu21.54.201-ca-jdk21.0.13.1-macosx_x64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu21.54.201-ca-jdk21.0.13.1-macosx_x64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu21.54.201-ca-jdk21.0.13.1-macosx_x64.tar.gz"],
@@ -301,7 +301,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk21_win_arm64",
-        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:arm64"],
+        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:aarch64"],
         sha256 = "904e945c83627646b44e00a7a7152e5fe50d33dd00775f60e6167e9916f8da40",
         strip_prefix = "zulu21.54.201-ca-jdk21.0.13.1-win_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu21.54.201-ca-jdk21.0.13.1-win_aarch64.zip", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu21.54.201-ca-jdk21.0.13.1-win_aarch64.zip"],
@@ -357,7 +357,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk25_macos_aarch64",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:aarch64"],
         sha256 = "249d560d50703f71ae7c4f90c872a6e9c691e6207845786d5b18fd28d30b8fa3",
         strip_prefix = "zulu25.38.201-ca-jdk25.0.5.1-macosx_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-macosx_aarch64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-macosx_aarch64.tar.gz"],
@@ -366,7 +366,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk25_macos",
-        target_compatible_with = ["@platforms//os:macos", "@platforms//cpu:x86_64"],
+        target_compatible_with = ["@platforms//os:osx", "@platforms//cpu:x86_64"],
         sha256 = "3f73b7ca70425d79fb9c5c697b92248731a13d43ff96d41bc74a56778e25e846",
         strip_prefix = "zulu25.38.201-ca-jdk25.0.5.1-macosx_x64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-macosx_x64.tar.gz", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-macosx_x64.tar.gz"],
@@ -375,7 +375,7 @@ _REMOTE_JDK_CONFIGS_LIST = [
     ),
     struct(
         name = "remotejdk25_win_arm64",
-        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:arm64"],
+        target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:aarch64"],
         sha256 = "c37778de9e4bbb05aa5357251b36430e371c3ed001784f3792fe4cd4defcefdd",
         strip_prefix = "zulu25.38.201-ca-jdk25.0.5.1-win_aarch64",
         urls = ["https://cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-win_aarch64.zip", "https://mirror.bazel.build/cdn.azul.com/zulu/bin/zulu25.38.201-ca-jdk25.0.5.1-win_aarch64.zip"],

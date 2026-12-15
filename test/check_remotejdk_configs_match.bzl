@@ -16,6 +16,12 @@
 load("//java:repositories.bzl", "REMOTE_JDK_CONFIGS")
 load("//java/bazel:repositories_util.bzl", "FLAT_CONFIGS")
 
+_ALIAS_CONSTRAINTS = [
+    "@platforms//os:macos",
+    "@platforms//cpu:arm64",
+    "@platforms//cpu:arm",
+]
+
 def validate_configs():
     """Ensures repository_util.bzl and repositories.bzl are in sync"""
     for expected in FLAT_CONFIGS:
@@ -25,3 +31,8 @@ def validate_configs():
         actual = actual[0]
         if expected.urls != actual.urls or expected.strip_prefix != actual.strip_prefix:
             fail("config mismatch! wanted:", expected, "got:", actual)
+        if expected.target_compatible_with != actual.target_compatible_with:
+            fail("target_compatible_with mismatch! wanted:", expected, "got:", actual)
+        for constraint in actual.target_compatible_with:
+            if constraint in _ALIAS_CONSTRAINTS:
+                fail("config", actual.name, "uses the alias", constraint, "in target_compatible_with")
