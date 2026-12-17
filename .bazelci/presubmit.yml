@@ -24,7 +24,7 @@ flags_workspace_integration: &flags_workspace_integration
   - "--noenable_bzlmod"
   - "--enable_workspace"
 
-buildifier: latest
+buildifier: 10.2.0
 
 matrix:
   all_platforms: ["rockylinux8_arm64", "ubuntu2404", "macos", "macos_arm64", "windows"]
