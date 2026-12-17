@@ -649,7 +649,7 @@ def _test_compile_no_sources_impl(env, target):
     assert_output.jdeps().equals(None)
     assert_output.compile_jdeps().equals(None)
     assert_output.manifest_proto().equals(None)
-    assert_output.native_headers_jar().equals(None)
+    assert_output.native_headers_jar().short_path_equals("{package}/lib{name}.jar")
 
     env.expect.that_target(target).action_generating("{package}/lib{name}.jar").mnemonic().equals("Symlink")
     env.expect.that_target(target).action_generating("{package}/lib{name}-src.jar").mnemonic().equals("Symlink")
