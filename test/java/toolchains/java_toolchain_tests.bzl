@@ -8,6 +8,7 @@ load("//java:java_library.bzl", "java_library")
 load("//java:java_plugin.bzl", "java_plugin")
 load("//java/common:java_common.bzl", "java_common")
 load("//java/common/rules:java_package_configuration.bzl", "JavaPackageConfigurationInfo", "java_package_configuration")
+load("//java/toolchains:java_runtime.bzl", "java_runtime")
 load("//test/java/testutil:java_info_subject.bzl", "java_info_subject")
 load("//test/java/testutil:java_toolchain_info_subject.bzl", "java_toolchain_info_subject")
 load("//test/java/testutil:javac_action_subject.bzl", "javac_action_subject")
@@ -804,6 +805,77 @@ def _test_empty_jar_impl(env, targets):
         "--exclude_build_data",
     ])
 
+def _test_header_compiler_direct_ct_sym(name):
+    util.helper_target(
+        java_runtime,
+        name = name + "/runtime",
+        srcs = [name + "/jdk/lib/ct.sym"],
+        java_home = name + "/jdk",
+    )
+    util.helper_target(
+        mock_java_toolchain,
+        name = name + "/toolchain",
+        java_runtime = name + "/runtime",
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_header_compiler_direct_ct_sym_impl,
+        target = name + "/toolchain_java",
+    )
+
+def _test_header_compiler_direct_ct_sym_impl(env, target):
+    hcd = java_toolchain_info_subject.from_target(env, target).header_compiler_direct()
+    hcd.data().contains_exactly(["{package}/{test_name}/jdk/lib/ct.sym"])
+    hcd.jvm_opts().contains_exactly(["-Dturbine.ctSymPath={package}/{test_name}/jdk/lib/ct.sym"])
+
+def _test_header_compiler_direct_no_ct_sym(name):
+    util.helper_target(
+        java_runtime,
+        name = name + "/runtime",
+        srcs = [name + "/jdk/bin/java"],
+        java_home = name + "/jdk",
+    )
+    util.helper_target(
+        mock_java_toolchain,
+        name = name + "/toolchain",
+        java_runtime = name + "/runtime",
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_header_compiler_direct_no_ct_sym_impl,
+        target = name + "/toolchain_java",
+    )
+
+def _test_header_compiler_direct_no_ct_sym_impl(env, target):
+    hcd = java_toolchain_info_subject.from_target(env, target).header_compiler_direct()
+    hcd.data().contains_exactly([])
+    hcd.jvm_opts().contains_exactly([])
+
+def _test_header_compiler_direct_absolute_java_home(name):
+    util.helper_target(
+        java_runtime,
+        name = name + "/runtime",
+        java_home = "/abs/jdk",
+    )
+    util.helper_target(
+        mock_java_toolchain,
+        name = name + "/toolchain",
+        java_runtime = name + "/runtime",
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_header_compiler_direct_absolute_java_home_impl,
+        target = name + "/toolchain_java",
+    )
+
+def _test_header_compiler_direct_absolute_java_home_impl(env, target):
+    hcd = java_toolchain_info_subject.from_target(env, target).header_compiler_direct()
+    hcd.data().contains_exactly([])
+    hcd.jvm_opts().contains_exactly(["-Djava.home=/abs/jdk"])
+
 def java_toolchain_tests(name):
     test_suite(
         name = name,
@@ -835,5 +907,8 @@ def java_toolchain_tests(name):
             _test_java_package_configuration_unused_deps_mode,
             _test_java_package_configuration_default_unused_deps_mode,
             _test_empty_jar,
+            _test_header_compiler_direct_ct_sym,
+            _test_header_compiler_direct_no_ct_sym,
+            _test_header_compiler_direct_absolute_java_home,
         ],
     )

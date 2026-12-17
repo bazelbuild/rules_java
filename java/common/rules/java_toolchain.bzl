@@ -16,6 +16,7 @@
 Definition of java_toolchain rule and JavaToolchainInfo provider.
 """
 
+load("@bazel_skylib//lib:paths.bzl", "paths")
 load("//java/common:java_semantics.bzl", "semantics")
 load("//java/common/rules:java_helper.bzl", "helper")
 load("//java/private:boot_class_path_info.bzl", "BootClassPathInfo")
@@ -98,8 +99,8 @@ def _java_toolchain_impl(ctx):
     if java_runtime and java_runtime.lib_ct_sym:
         header_compiler_direct_data = [java_runtime.lib_ct_sym]
         header_compiler_direct_jvm_opts = ["-Dturbine.ctSymPath=" + java_runtime.lib_ct_sym.path]
-    elif java_runtime and java_runtime.java_home:
-        # Turbine finds ct.sym relative to java.home.
+    elif java_runtime and java_runtime.java_home and paths.is_absolute(java_runtime.java_home):
+        # For non-hermetic local JDKs (srcs = []), Turbine finds ct.sym relative to java.home.
         header_compiler_direct_data = []
         header_compiler_direct_jvm_opts = ["-Djava.home=" + java_runtime.java_home]
     else:
