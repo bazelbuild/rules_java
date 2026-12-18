@@ -34,7 +34,7 @@ bzl_library(
         "//java/common/rules:java_helper_bzl",
         "@bazel_skylib//lib:paths",
         "@rules_cc//cc:find_cc_toolchain_bzl",
-        "@rules_cc//cc/common",
+        "@rules_cc//cc/common:cc_common",
     ],
 )
 
