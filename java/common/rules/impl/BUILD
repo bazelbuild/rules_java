@@ -21,6 +21,10 @@ bzl_library(
     deps = [
         ":java_helper_bzl",
         "//java/common:proguard_spec_info_bzl",
+        "//java/common/rules:android_lint_bzl",
+        "//java/private:boot_class_path_info_bzl",
+        "//java/private:internals",
+        "//java/private:java_info_bzl",
         "@rules_cc//cc/common:cc_helper_bzl",
     ],
 )
