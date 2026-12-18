@@ -518,7 +518,7 @@ def compile(
         enable_direct_classpath,
         annotation_processor_additional_inputs,
         annotation_processor_additional_outputs,
-        **_get_extra_args(ctx, java_toolchain, declared_deps)
+        **_get_extra_args(ctx, java_toolchain, declared_deps),
     )
 
     create_output_source_jar = len(source_files) > 0 or source_jars != [output_source_jar]
