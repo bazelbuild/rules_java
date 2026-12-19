@@ -32,6 +32,15 @@ def bazel_skylib_repo():
         ],
     )
 
+def rules_runfiles_group_repo():
+    maybe(
+        http_archive,
+        name = "rules_runfiles_group",
+        sha256 = "d853eb156814f53718c3677563a251c8b22abbe7a133063ae3fa7889c6faa332",
+        strip_prefix = "rules_runfiles_group-37b635d9de68999f63d018100345ddc2eed58f7e",
+        urls = ["https://bazel-contrib.github.io/rules_runfiles_group/assets/rules_runfiles_group/99.0.0-dev.20261219.1.37b635d/source.tar.gz"],
+    )
+
 def platforms_repo():
     maybe(
         http_archive,
@@ -103,6 +112,7 @@ def rules_java_dependencies():
     Loads the remote repositories used by default in Bazel.
     """
     bazel_skylib_repo()
+    rules_runfiles_group_repo()
     rules_cc_repo()
     protobuf_repo()
     platforms_repo()
