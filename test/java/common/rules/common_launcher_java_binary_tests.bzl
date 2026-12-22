@@ -1,6 +1,5 @@
 """Parameterized tests for java_binary with --java_launcher"""
 
-load("@bazel_features//:features.bzl", "bazel_features")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_testing//lib:analysis_test.bzl", "analysis_test", "test_suite")
@@ -13,7 +12,6 @@ load("//java:java_test.bzl", "java_test")
 load("//java/common/rules:java_helper.bzl", "helper")
 load("//test/java/testutil:artifact_closure.bzl", "artifact_closure")
 load("//test/java/testutil:binary_executable_subject.bzl", "expect_that_executable")
-load("//test/java/testutil:helper.bzl", "always_passes")
 load("//test/java/testutil:java_info_subject.bzl", "java_info_subject")
 load("//test/java/testutil:javac_action_subject.bzl", "javac_action_subject")
 load("//test/java/testutil:mock_java_toolchain.bzl", "mock_java_toolchain")
@@ -360,10 +358,6 @@ def _test_java_test_inner_class_impl(env, target):
     expect_that_executable.of_target(env, target).test_suite().equals(expected)
 
 def _test_java_binary_strict_java_deps_flag(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        always_passes(name)
-        return
-
     util.helper_target(
         java_binary,
         name = name + "/app",

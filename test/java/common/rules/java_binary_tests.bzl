@@ -1,6 +1,5 @@
 """Tests for the java_binary rule"""
 
-load("@bazel_features//:features.bzl", "bazel_features")
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
@@ -11,7 +10,6 @@ load("//java:java_binary.bzl", "java_binary")
 load("//java:java_library.bzl", "java_library")
 load("//java/common:java_semantics.bzl", "semantics")
 load("//java/common/rules:java_helper.bzl", "helper")
-load("//test/java/testutil:helper.bzl", "always_passes")
 load("//test/java/testutil:java_info_subject.bzl", "java_info_subject")
 load("//test/java/testutil:mock_java_toolchain.bzl", "mock_java_toolchain")
 load("//test/java/testutil:rules/custom_java_info_rule.bzl", "custom_java_info_rule")
@@ -202,11 +200,6 @@ def _test_java_compile_only_impl(env, target):
     ).contains_exactly(["{package}/{name}.jar"])
 
 def _test_java_binary_can_set_transitive_validation(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     env_name = name + "_env"
     util.helper_target(
         java_library,
@@ -255,11 +248,6 @@ def _test_java_binary_can_set_transitive_validation_impl(env, targets):
     env.expect.that_target(targets.bin).output_group("_validation").contains_exactly([])
 
 def _test_one_version_check_action(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_library,
         name = name + "/c",
@@ -329,11 +317,6 @@ def _test_one_version_check_action_impl(env, target):
     ]).in_order()
 
 def _test_one_version_check_testonly_binary(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_binary,
         name = name + "/b",
@@ -374,11 +357,6 @@ def _test_one_version_check_testonly_binary_impl(env, target):
     ]).in_order()
 
 def _test_one_version_check_violations_allowed(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_binary,
         name = name + "/foo",
@@ -421,11 +399,6 @@ def _test_one_version_check_violations_allowed_impl(env, target):
     ]).in_order()
 
 def _test_one_version_check_disabled(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_binary,
         name = name + "/foo",

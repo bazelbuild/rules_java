@@ -1,6 +1,5 @@
 """Tests for the java_single_jar rule"""
 
-load("@bazel_features//:features.bzl", "bazel_features")
 load("@rules_testing//lib:analysis_test.bzl", _analysis_test = "analysis_test")
 load("@rules_testing//lib:truth.bzl", "matching")
 load("@rules_testing//lib:util.bzl", "util")
@@ -18,11 +17,9 @@ def _path_stripping_analysis_test(name, impl, config_settings = {}, **kwargs):
     else:
         fail("expected test name to end with one of [_strip, _off]")
 
-    # TODO: remove once Bazel 7 is no longer supported
-    if bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        config_settings = config_settings | {
-            "//command_line_option:experimental_output_paths": output_path_mode,
-        }
+    config_settings = config_settings | {
+        "//command_line_option:experimental_output_paths": output_path_mode,
+    }
 
     _analysis_test(
         name = name,
@@ -45,10 +42,6 @@ def _path_stripping_test_suite(name, *, tests = [], test_kwargs = {}):
     )
 
 def _get_bindir_for_output_path_mode(output_path_mode):
-    # TODO: remove once Bazel 7 is no longer supported
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        return "{bindir}"
-
     if output_path_mode == "off":
         return "{bindir}"
     elif output_path_mode == "strip":

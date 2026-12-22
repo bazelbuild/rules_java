@@ -1,6 +1,5 @@
 """Tests for the java_test rule"""
 
-load("@bazel_features//:features.bzl", "bazel_features")
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
@@ -12,7 +11,6 @@ load("//java:java_library.bzl", "java_library")
 load("//java:java_test.bzl", "java_test")
 load("//java/common:java_semantics.bzl", "semantics")
 load("//java/common/rules:java_helper.bzl", "helper")
-load("//test/java/testutil:helper.bzl", "always_passes")
 load("//test/java/testutil:mock_cc_toolchain.bzl", "mock_cc_toolchain")
 load("//test/java/testutil:mock_java_toolchain.bzl", "mock_java_runtime_toolchain", "mock_java_toolchain")
 load("//test/java/testutil:mock_test_toolchain.bzl", "mock_test_toolchains")
@@ -292,11 +290,6 @@ def _test_java_test_sets_securiry_manager_property_jdk17_impl(env, target):
         )
 
 def _test_one_version_check_java_test(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_library,
         name = name + "/foo",
@@ -354,11 +347,6 @@ def _test_one_version_check_java_test_impl(env, target):
     ]).in_order()
 
 def _test_one_version_check_disabled_for_java_test(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_test,
         name = name + "/foo_test",

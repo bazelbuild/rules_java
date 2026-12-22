@@ -493,11 +493,6 @@ def _test_jars_allowed_in_srcjar_impl(env, target):
     ])
 
 def _test_disallows_empty_jars(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_import,
         name = name + "/rule",
@@ -609,11 +604,6 @@ def _test_disallows_java_rules_in_jars_impl(env, target):
     )
 
 def _test_disallows_exports_with_flag(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        # exit early because this test case would be a loading phase error otherwise
-        always_passes(name)
-        return
-
     util.helper_target(
         java_library,
         name = name + "/dep",

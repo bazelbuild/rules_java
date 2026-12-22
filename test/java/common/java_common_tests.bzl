@@ -1,6 +1,5 @@
 """Tests for java_common APIs"""
 
-load("@bazel_features//:features.bzl", "bazel_features")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_testing//lib:analysis_test.bzl", "analysis_test", "test_suite")
@@ -939,20 +938,13 @@ def _test_strict_java_deps_error(name):
         name = name + "_strict_java_deps_provider",
     )
 
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        analysis_test(
-            name = name,
-            impl = lambda env, target: env.expect.that_bool(True).equals(True),
-            target = name + "_strict_java_deps_provider",
-        )
-    else:
-        analysis_test(
-            name = name,
-            target = name + "_strict_java_deps_provider",
-            impl = _test_strict_java_deps_error_impl,
-            fragments = ["java"],
-            config_settings = {"//command_line_option:experimental_strict_java_deps": "error"},
-        )
+    analysis_test(
+        name = name,
+        target = name + "_strict_java_deps_provider",
+        impl = _test_strict_java_deps_error_impl,
+        fragments = ["java"],
+        config_settings = {"//command_line_option:experimental_strict_java_deps": "error"},
+    )
 
 def _test_strict_java_deps_error_impl(env, target):
     env.expect.that_str(target[StrictJavaDepsInfo].strict_java_deps).equals("error")

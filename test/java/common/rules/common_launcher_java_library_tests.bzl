@@ -1,6 +1,5 @@
 """Parameterized tests for java_library with --java_launcher"""
 
-load("@bazel_features//:features.bzl", "bazel_features")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_testing//lib:analysis_test.bzl", "analysis_test", "test_suite")
 load("@rules_testing//lib:truth.bzl", "matching")
@@ -10,7 +9,6 @@ load("//java:java_library.bzl", "java_library")
 load("//java:java_plugin.bzl", "java_plugin")
 load("//java/toolchains:java_runtime.bzl", "java_runtime")
 load("//java/toolchains:java_toolchain.bzl", "java_toolchain")
-load("//test/java/testutil:helper.bzl", "always_passes")
 load("//test/java/testutil:java_info_subject.bzl", "java_info_subject")
 load("//test/java/testutil:javac_action_subject.bzl", "javac_action_subject")
 load("//test/java/testutil:mock_java_toolchain.bzl", "mock_java_toolchain")
@@ -734,10 +732,6 @@ def _test_java_library_forwarded_deps_impl(env, targets):
 
 # Regression test for b/5773894
 def _test_java_library_transitive_strict_deps(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        always_passes(name)
-        return
-
     util.helper_target(
         java_library,
         name = name + "/c",
@@ -901,10 +895,6 @@ def _test_java_library_deps_without_srcs_impl(env, target):
     )
 
 def _test_dependency_artifacts_with_exports(name):
-    if not bazel_features.rules.analysis_tests_can_transition_on_experimental_incompatible_flags:
-        always_passes(name)
-        return
-
     util.helper_target(
         java_library,
         name = name + "/e",
