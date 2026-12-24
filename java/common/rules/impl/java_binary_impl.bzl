@@ -371,6 +371,9 @@ def _create_one_version_check(ctx, inputs, use_allowlist_for_tests):
         tools = [tool],
         outputs = [output],
         arguments = [args],
+        execution_requirements = {
+            "supports-path-mapping": "1",
+        },
         use_default_shell_env = True,
     )
 

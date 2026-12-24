@@ -278,6 +278,7 @@ def _test_one_version_check_action(name):
         target = name + "/b",
         config_settings = {
             "//command_line_option:experimental_one_version_enforcement": "ERROR",
+            "//command_line_option:experimental_output_paths": "strip",
             "//command_line_option:extra_toolchains": [Label(name + "/toolchain")],
         },
         attrs = {
@@ -307,13 +308,13 @@ def _test_one_version_check_action_impl(env, target):
     assert_action.argv().contains_exactly([
         tool.path,
         "--output",
-        "{bindir}/{package}/{name}-one-version.txt",
+        "{cfg_stripped_bindir}/{package}/{name}-one-version.txt",
         "--allowlist",
         "{package}/one_version_allowlist",
         "--inputs",
-        "{bindir}/{package}/{test_name}/b.jar,//{package}:{test_name}/b",
-        "{bindir}/{package}/lib{test_name}/a.jar,//{package}:{test_name}/a",
-        "{bindir}/{package}/lib{test_name}/c.jar,//{package}:{test_name}/c",
+        "{cfg_stripped_bindir}/{package}/{test_name}/b.jar,//{package}:{test_name}/b",
+        "{cfg_stripped_bindir}/{package}/lib{test_name}/a.jar,//{package}:{test_name}/a",
+        "{cfg_stripped_bindir}/{package}/lib{test_name}/c.jar,//{package}:{test_name}/c",
     ]).in_order()
 
 def _test_one_version_check_testonly_binary(name):
@@ -337,6 +338,7 @@ def _test_one_version_check_testonly_binary(name):
         target = name + "/b",
         config_settings = {
             "//command_line_option:experimental_one_version_enforcement": "ERROR",
+            "//command_line_option:experimental_output_paths": "strip",
             "//command_line_option:extra_toolchains": [Label(name + "/toolchain")],
         },
     )
@@ -349,11 +351,11 @@ def _test_one_version_check_testonly_binary_impl(env, target):
     assert_action.argv().contains_exactly([
         tool.path,
         "--output",
-        "{bindir}/{package}/{name}-one-version.txt",
+        "{cfg_stripped_bindir}/{package}/{name}-one-version.txt",
         "--allowlist",
         "{package}/one_version_allowlist_for_tests",
         "--inputs",
-        "{bindir}/{package}/{test_name}/b.jar,//{package}:{test_name}/b",
+        "{cfg_stripped_bindir}/{package}/{test_name}/b.jar,//{package}:{test_name}/b",
     ]).in_order()
 
 def _test_one_version_check_violations_allowed(name):
@@ -375,6 +377,7 @@ def _test_one_version_check_violations_allowed(name):
         target = name + "/foo",
         config_settings = {
             "//command_line_option:experimental_one_version_enforcement": "WARNING",
+            "//command_line_option:experimental_output_paths": "strip",
             "//command_line_option:extra_toolchains": [Label(name + "/toolchain")],
         },
     )
@@ -390,12 +393,12 @@ def _test_one_version_check_violations_allowed_impl(env, target):
     assert_action.argv().contains_exactly([
         tool.path,
         "--output",
-        "{bindir}/{package}/{name}-one-version.txt",
+        "{cfg_stripped_bindir}/{package}/{name}-one-version.txt",
         "--allowlist",
         "{package}/one_version_allowlist",
         "--succeed_on_found_violations",
         "--inputs",
-        "{bindir}/{package}/{test_name}/foo.jar,//{package}:{test_name}/foo",
+        "{cfg_stripped_bindir}/{package}/{test_name}/foo.jar,//{package}:{test_name}/foo",
     ]).in_order()
 
 def _test_one_version_check_disabled(name):
