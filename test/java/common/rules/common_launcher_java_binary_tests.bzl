@@ -8,6 +8,7 @@ load("@rules_testing//lib:util.bzl", "util")
 load("//java:java_binary.bzl", "java_binary")
 load("//java:java_import.bzl", "java_import")
 load("//java:java_library.bzl", "java_library")
+load("//java:java_plugin.bzl", "java_plugin")
 load("//java:java_test.bzl", "java_test")
 load("//java/common/rules:java_helper.bzl", "helper")
 load("//test/java/testutil:artifact_closure.bzl", "artifact_closure")
@@ -866,6 +867,31 @@ def _test_java_binary_transitive_source_jars_impl(env, target):
         "{package}/lib{test_name}/lib-src.jar",
     ])
 
+def _test_java_binary_transitive_source_jars_with_plugin(name):
+    util.helper_target(
+        java_binary,
+        name = name + "/a",
+        srcs = ["A.java"],
+        plugins = [name + "/plug"],
+    )
+    util.helper_target(
+        java_plugin,
+        name = name + "/plug",
+        srcs = ["Plug.java"],
+        processor_class = "does.not.matter",
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_java_binary_transitive_source_jars_with_plugin_impl,
+        target = name + "/a",
+    )
+
+def _test_java_binary_transitive_source_jars_with_plugin_impl(env, target):
+    env.expect.that_target(target).action_generating("{package}/{name}-src.jar").inputs().contains(
+        "{package}/{name}-gensrc.jar",
+    )
+
 def java_binary_launcher_tests(name):
     test_suite(
         name = name,
@@ -895,5 +921,6 @@ def java_binary_launcher_tests(name):
             _test_java_binary_invalid_deploy_env_artifact,
             _test_java_binary_deploy_env,
             _test_java_binary_transitive_source_jars,
+            _test_java_binary_transitive_source_jars_with_plugin,
         ],
     )
