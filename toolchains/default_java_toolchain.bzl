@@ -161,7 +161,7 @@ def default_java_toolchain(name, configuration = DEFAULT_TOOLCHAIN_CONFIGURATION
     toolchain_args.update(kwargs)
     java_toolchain(
         name = name,
-        **toolchain_args
+        **toolchain_args,
     )
     if toolchain_definition:
         source_version = toolchain_args["source_version"]

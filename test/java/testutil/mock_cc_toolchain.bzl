@@ -30,7 +30,7 @@ def mock_cc_toolchain(*, name, cpu, os, **kwargs):
     _mock_config(
         name = name + "_config",
         id = cpu + "-" + os,
-        **kwargs
+        **kwargs,
     )
     cc_toolchain(
         name = name + "_impl",
@@ -42,7 +42,7 @@ def mock_cc_toolchain(*, name, cpu, os, **kwargs):
         objcopy_files = ":nothing",
         strip_files = ":nothing",
         toolchain_config = name + "_config",
-        **kwargs
+        **kwargs,
     )
     native.toolchain(
         name = name,
@@ -52,5 +52,5 @@ def mock_cc_toolchain(*, name, cpu, os, **kwargs):
             "@platforms//cpu:" + cpu,
             "@platforms//os:" + os,
         ],
-        **kwargs
+        **kwargs,
     )
