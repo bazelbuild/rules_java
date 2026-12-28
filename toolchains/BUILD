@@ -21,6 +21,7 @@ load(
     "java_runtime_version_alias",
     "java_toolchain_alias",
 )
+load(":remote_java_repository.bzl", "remote_jdk_version_settings")
 load(":utf8_environment.bzl", "utf8_environment")
 
 package(
@@ -455,6 +456,8 @@ default_java_toolchain(
     configuration = PREBUILT_TOOLCHAIN_CONFIGURATION,
     toolchain_definition = False,
 )
+
+remote_jdk_version_settings()
 
 # A JDK 11 for use as a --host_javabase.
 java_runtime_version_alias(
