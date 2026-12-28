@@ -892,6 +892,51 @@ def _test_java_binary_transitive_source_jars_with_plugin_impl(env, target):
         "{package}/{name}-gensrc.jar",
     )
 
+def _test_java_binary_transitive_gen_jars(name):
+    util.helper_target(
+        java_binary,
+        name = name + "/a",
+        srcs = ["A.java"],
+        plugins = [name + "/plugin"],
+        deps = [name + "/lib"],
+    )
+    util.helper_target(
+        java_library,
+        name = name + "/lib",
+        srcs = ["B.java"],
+        plugins = [name + "/plugin"],
+    )
+    util.helper_target(
+        java_plugin,
+        name = name + "/plugin",
+        srcs = ["Plugin.java"],
+        processor_class = "does.not.matter",
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_java_binary_transitive_gen_jars_impl,
+        target = name + "/a",
+    )
+
+def _test_java_binary_transitive_gen_jars_impl(env, target):
+    assert_that = java_info_subject.from_target(env, target)
+
+    assert_that.annotation_processing().transitive_class_jars().contains_exactly([
+        "{package}/lib{test_name}/lib-gen.jar",
+        "{package}/{test_name}/a-gen.jar",
+    ])
+    assert_that.annotation_processing().transitive_source_jars().contains_exactly([
+        "{package}/lib{test_name}/lib-gensrc.jar",
+        "{package}/{test_name}/a-gensrc.jar",
+    ])
+    assert_that.outputs().generated_class_jars().contains_exactly([
+        "{package}/{test_name}/a-gen.jar",
+    ])
+    assert_that.outputs().generated_source_jars().contains_exactly([
+        "{package}/{test_name}/a-gensrc.jar",
+    ])
+
 def java_binary_launcher_tests(name):
     test_suite(
         name = name,
@@ -922,5 +967,6 @@ def java_binary_launcher_tests(name):
             _test_java_binary_deploy_env,
             _test_java_binary_transitive_source_jars,
             _test_java_binary_transitive_source_jars_with_plugin,
+            _test_java_binary_transitive_gen_jars,
         ],
     )
