@@ -266,7 +266,7 @@ def _compile_empty(
         exported_plugins = exported_plugins,
         compile_jdeps = None,
         jdeps = None,
-        native_headers_jar = None,
+        native_headers_jar = output,
         manifest_proto = None,
         native_libraries = native_libraries,
         neverlink = neverlink,
