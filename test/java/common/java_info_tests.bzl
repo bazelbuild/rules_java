@@ -84,6 +84,54 @@ def _with_output_jar_and_use_ijar_outputs_test_impl(env, target):
     assert_outputs.class_output_jars().contains_exactly(["{package}/{name}/my_starlark_rule_lib.jar"])
     assert_outputs.jars().singleton().compile_jar().short_path_equals("{package}/{name}/my_starlark_rule_lib-ijar.jar")
 
+def _run_ijar_supports_path_mapping_test(name):
+    target_name = name + "/my_starlark_rule"
+    util.helper_target(
+        custom_java_info_rule,
+        name = target_name,
+        output_jar = target_name + "/my_starlark_rule_lib.jar",
+        use_ijar = True,
+    )
+
+    analysis_test(
+        name = name,
+        impl = _run_ijar_supports_path_mapping_test_impl,
+        target = target_name,
+        config_settings = {"//command_line_option:experimental_output_paths": "strip"},
+    )
+
+def _run_ijar_supports_path_mapping_test_impl(env, target):
+    assert_action = env.expect.that_target(target).action_named("JavaIjar")
+
+    assert_action.argv().contains_at_least([
+        "{cfg_stripped_bindir}/{package}/{name}/my_starlark_rule_lib.jar",
+        "{cfg_stripped_bindir}/{package}/{name}/my_starlark_rule_lib-ijar.jar",
+    ]).in_order()
+
+def _stamp_jar_supports_path_mapping_test(name):
+    target_name = name + "/my_starlark_rule"
+    util.helper_target(
+        custom_java_info_rule,
+        name = target_name,
+        output_jar = target_name + "/my_starlark_rule_lib.jar",
+        stamp_jar = True,
+    )
+
+    analysis_test(
+        name = name,
+        impl = _stamp_jar_supports_path_mapping_test_impl,
+        target = target_name,
+        config_settings = {"//command_line_option:experimental_output_paths": "strip"},
+    )
+
+def _stamp_jar_supports_path_mapping_test_impl(env, target):
+    assert_action = env.expect.that_target(target).action_named("JavaIjar")
+
+    assert_action.argv().contains_at_least([
+        "{cfg_stripped_bindir}/{package}/{name}/my_starlark_rule_lib.jar",
+        "{cfg_stripped_bindir}/{package}/{name}/my_starlark_rule_lib-stamped.jar",
+    ]).in_order()
+
 def _with_deps_test(name):
     target_name = name + "/my_starlark_rule"
     util.helper_target(
@@ -1522,6 +1570,8 @@ def java_info_tests(name):
             _with_output_jar_only_test,
             _with_output_jar_and_use_ijar_test,
             _with_output_jar_and_use_ijar_outputs_test,
+            _run_ijar_supports_path_mapping_test,
+            _stamp_jar_supports_path_mapping_test,
             _with_deps_test,
             _with_runtime_deps_test,
             _with_native_libraries_test,

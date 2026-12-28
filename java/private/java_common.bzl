@@ -153,6 +153,7 @@ def _stamp_jar(actions, jar, java_toolchain, target_label):
     args.add("--target_label", target_label)
     actions.run(
         mnemonic = "JavaIjar",
+        execution_requirements = {"supports-path-mapping": "1"},
         inputs = [jar],
         outputs = [output],
         executable = java_toolchain.ijar,  # ijar doubles as a stamping tool
