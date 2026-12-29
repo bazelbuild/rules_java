@@ -659,6 +659,7 @@ def run_ijar(
 
     actions.run(
         mnemonic = "JavaIjar",
+        execution_requirements = {"supports-path-mapping": "1"},
         inputs = [jar],
         outputs = [output],
         executable = java_toolchain.ijar,
