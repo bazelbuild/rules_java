@@ -51,6 +51,7 @@ bzl_library(
         "//java/bazel/rules",  # copybara-use-repo-external-label
         "//java/common",
         "//java/common/rules:core_rules",
+        "//java/common/rules:java_single_jar_bzl",
         "//java/private:native_bzl",
     ],
 )

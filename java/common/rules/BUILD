@@ -16,7 +16,8 @@ filegroup(
 bzl_library(
     name = "android_lint_bzl",
     srcs = ["android_lint.bzl"],
-    visibility = ["//visibility:private"],
+    visibility = ["//java/common/rules/impl:__pkg__"],
+    deps = ["//java/common:semantics_bzl"],
 )
 
 bzl_library(
@@ -29,6 +30,10 @@ bzl_library(
     name = "java_helper_bzl",
     srcs = ["java_helper.bzl"],
     visibility = ["//java:__subpackages__"],
+    deps = [
+        "//java/common:semantics_bzl",
+        "@bazel_skylib//lib:paths",
+    ],
 )
 
 bzl_library(
