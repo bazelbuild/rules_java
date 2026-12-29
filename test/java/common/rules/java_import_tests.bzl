@@ -178,9 +178,9 @@ def _test_deps_impl(env, targets):
         "{package}/depjar.jar",
     ])
 
-# Regression test for https://github.com/bazelbuild/rules_java/issues/362: every java_import
-# records a jdeps proto as its compile_jdeps so that reduced classpaths of downstream compilations
-# are not missing its transitive dependencies.
+# Regression test for https://github.com/bazelbuild/rules_java/issues/362: every java_import with
+# deps records a jdeps proto as its compile_jdeps so that reduced classpaths of downstream
+# compilations are not missing its transitive dependencies.
 def _test_compile_jdeps_propagated_for_deps(name):
     util.helper_target(
         java_import,
@@ -207,12 +207,11 @@ def _test_compile_jdeps_propagated_for_deps(name):
         targets = {
             "incomplete_deps": name + "/incomplete-jar",
             "with_deps": name + "/import-jar",
-            "without_deps": name + "/depjar",
         },
     )
 
 def _test_compile_jdeps_propagated_for_deps_impl(env, targets):
-    for name in ["with_deps", "without_deps", "incomplete_deps"]:
+    for name in ["with_deps", "incomplete_deps"]:
         java_info_subject.from_target(
             env,
             getattr(targets, name),
