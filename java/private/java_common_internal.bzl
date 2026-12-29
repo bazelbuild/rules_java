@@ -437,7 +437,7 @@ def compile(
         compile_jar = output
         header_compilation_jar = compile_jar
         compile_deps_proto = None
-    elif _should_use_header_compilation(ctx, java_toolchain):
+    elif _should_use_header_compilation(ctx, java_toolchain) and not _uses_lombok(plugin_info):
         hdr_outputs = _derive_header_compilation_outputs(ctx, output, suffix = "-hjar")
         compile_jar = hdr_outputs.compile_jar
         header_compilation_jar = hdr_outputs.header_compilation_jar
@@ -603,6 +603,14 @@ def _derive_output_file(ctx, base_file, *, name_suffix = "", extension = None, e
         extension = base_file.extension
     new_basename = paths.replace_extension(base_file.basename, name_suffix + "." + extension + extension_suffix)
     return ctx.actions.declare_file(new_basename, sibling = base_file)
+
+def _uses_lombok(plugin_info):
+    # Lombok adds members to the classes while javac runs, which Turbine can't do. The header jar
+    # would lack them, so take the interface from the compiled jar.
+    return any([
+        processor.startswith("lombok.")
+        for processor in plugin_info.plugins.processor_classes.to_list()
+    ])
 
 def _should_use_header_compilation(ctx, toolchain):
     if not ctx.fragments.java.use_header_compilation():

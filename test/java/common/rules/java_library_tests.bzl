@@ -342,6 +342,43 @@ def _test_strict_java_deps_warn(name):
 def _test_strict_java_deps_error(name):
     _test_strict_java_deps(name, "ERROR")
 
+def _test_compile_jar_with_plugin(name, processor_class, expected_compile_jar):
+    util.helper_target(
+        java_plugin,
+        name = name + "/plugin",
+        srcs = ["Processor.java"],
+        processor_class = processor_class,
+    )
+    util.helper_target(
+        java_library,
+        name = name + "/jl",
+        srcs = ["A.java"],
+        plugins = [name + "/plugin"],
+    )
+
+    analysis_test(
+        name = name,
+        impl = _test_compile_jar_with_plugin_impl,
+        target = name + "/jl",
+        config_settings = {"//command_line_option:java_header_compilation": True},
+        attrs = {"expected_compile_jar": attr.string()},
+        attr_values = {"expected_compile_jar": expected_compile_jar},
+    )
+
+def _test_compile_jar_with_plugin_impl(env, target):
+    assert_compile_jars = java_info_subject.from_target(env, target).compilation_args().compile_jars()
+    assert_compile_jars.contains_exactly([env.ctx.attr.expected_compile_jar])
+
+def _test_plugin_uses_header_compilation(name):
+    _test_compile_jar_with_plugin(name, "com.google.process.stuff", "{package}/lib{name}-hjar.jar")
+
+def _test_lombok_plugin_uses_ijar(name):
+    _test_compile_jar_with_plugin(
+        name,
+        "lombok.launch.AnnotationProcessorHider$AnnotationProcessor",
+        "{package}/lib{name}-ijar.jar",
+    )
+
 def java_library_tests(name):
     test_suite(
         name = name,
@@ -355,5 +392,7 @@ def java_library_tests(name):
             _test_strict_java_deps_off,
             _test_strict_java_deps_warn,
             _test_strict_java_deps_error,
+            _test_plugin_uses_header_compilation,
+            _test_lombok_plugin_uses_ijar,
         ],
     )
