@@ -117,21 +117,23 @@ def bazel_java_import_rule(
 
     merged_java_info = java_common.merge(all_deps)
 
-    # import_deps_check is always run to generate the jdeps proto for downstream compile actions,
-    # but may be silenced.
+    # import_deps_check generates the jdeps proto for downstream compile actions, but may be
+    # silenced. Without Java deps or exports, a silenced check can't record any jar, so it's skipped.
     has_incomplete_deps = "incomplete-deps" in ctx.attr.tags
     if skip_incomplete_deps_check or has_incomplete_deps:
         checking_mode = "silence"
     else:
         checking_mode = "error"
-    jdeps_artifact = import_deps_check(
-        ctx,
-        collected_jars,
-        merged_java_info.compile_jars,
-        merged_java_info.transitive_compile_time_jars,
-        "java_import",
-        checking_mode = checking_mode,
-    )
+    jdeps_artifact = None
+    if all_deps or checking_mode != "silence":
+        jdeps_artifact = import_deps_check(
+            ctx,
+            collected_jars,
+            merged_java_info.compile_jars,
+            merged_java_info.transitive_compile_time_jars,
+            "java_import",
+            checking_mode = checking_mode,
+        )
 
     compilation_to_runtime_jar_map = _process_with_ijars_if_needed(collected_jars, ctx)
     runtime_deps_list = [runtime_dep[JavaInfo] for runtime_dep in runtime_deps if JavaInfo in runtime_dep]
