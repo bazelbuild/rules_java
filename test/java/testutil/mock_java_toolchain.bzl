@@ -38,7 +38,7 @@ def mock_java_toolchain(
         java_runtime = java_runtime,
         genclass = genclass,
         tags = tags,
-        **(kwargs | one_version_args)
+        **(kwargs | one_version_args),
     )
     native.toolchain(
         name = name,
@@ -62,11 +62,11 @@ def mock_java_runtime_toolchain(
         java_home = java_home,
         java = java,
         version = version,
-        **kwargs
+        **kwargs,
     )
     native.toolchain(
         name = name,
         toolchain = name + "_runtime",
         toolchain_type = semantics.JAVA_RUNTIME_TOOLCHAIN_TYPE,
-        **kwargs
+        **kwargs,
     )

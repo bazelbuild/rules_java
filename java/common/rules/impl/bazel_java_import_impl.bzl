@@ -188,6 +188,6 @@ def bazel_java_import_rule(
             "_direct_source_jars": output_group_src_jars,
             "_validation": depset(validation_group),
             "_hidden_top_level_INTERNAL_": target["ProguardSpecProvider"].specs,
-        }
+        },
     )
     return target

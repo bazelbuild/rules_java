@@ -25,7 +25,7 @@ def _path_stripping_analysis_test(name, impl, config_settings = {}, **kwargs):
         name = name,
         impl = lambda env, target: impl(env, target, output_path_mode),
         config_settings = config_settings,
-        **kwargs
+        **kwargs,
     )
 
 def _path_stripping_test_suite(name, *, tests = [], test_kwargs = {}):

@@ -14,7 +14,7 @@ def _private_compile_api_impl(ctx):
         ctx = ctx,
         output = out,
         java_toolchain = semantics.find_java_toolchain(ctx),
-        **{ctx.attr.private_attr_name: "does_not_matter"}
+        **{ctx.attr.private_attr_name: "does_not_matter"},
     )
     return []
 
@@ -30,7 +30,7 @@ def _private_merge_api_impl(ctx):
     info = JavaInfo(output_jar = out, compile_jar = out)
     java_common.merge(
         providers = [info],
-        **{ctx.attr.private_attr_name: "does_not_matter"}
+        **{ctx.attr.private_attr_name: "does_not_matter"},
     )
     return []
 
@@ -45,7 +45,7 @@ def _private_run_ijar_api_impl(ctx):
         ctx.actions,
         java_toolchain = semantics.find_java_toolchain(ctx),
         jar = ctx.actions.declare_file(ctx.label.name + "_ijar.jar"),
-        **{ctx.attr.private_attr_name: "does_not_matter"}
+        **{ctx.attr.private_attr_name: "does_not_matter"},
     )
     return []
 
