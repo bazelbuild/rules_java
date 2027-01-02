@@ -508,7 +508,7 @@ def _test_providers(ctx):
     )
     if coverage_config:
         test_env.update(coverage_config.env)
-    test_providers.append(testing.TestEnvironment(
+    test_providers.append(RunEnvironmentInfo(
         environment = test_env,
         inherited_environment = ctx.attr.env_inherit,
     ))
